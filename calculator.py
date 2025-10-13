@@ -154,6 +154,21 @@ class SoundCalculator:
         # 设置汇率转换界面
         self.setup_currency_converter()
     
+    def create_button(self, row, col, text, bg_color, fg_color, button_config):
+        """创建按钮的辅助方法，确保一致性"""
+        btn = tk.Button(
+            self.calc_frame,
+            text=text,
+            command=lambda t=text: self.button_click_with_sound(t),
+            bg=bg_color,
+            fg=fg_color,
+            activebackground="#34495e",
+            activeforeground="white",
+            **button_config
+        )
+        btn.grid(row=row, column=col, sticky="nsew", padx=4, pady=4)
+        return btn
+        
     def setup_calculator_tab(self):
         # 创建显示屏
         self.display = tk.Entry(
@@ -182,60 +197,74 @@ class SoundCalculator:
         )
         self.mode_btn.grid(row=0, column=4, padx=5, pady=5, sticky="ne")
         
-        # 按钮配置
+        # 按钮配置 - 增加按钮大小并确保足够空间
         button_config = {
             'font': ("Arial", 12, "bold"),
             'bd': 0,
             'relief': "flat",
-            'cursor': "hand2"
+            'cursor': "hand2",
+            'width': 5,  # 增加按钮宽度
+            'height': 2  # 增加按钮高度
         }
         
-        # 创建科学计算器布局 (5列)
-        buttons = [
-            ['sin', 'cos', 'tan', '(', ')'],
-            ['C', '±', '%', '÷', '√'],
-            ['7', '8', '9', '×', 'x²'],
-            ['4', '5', '6', '-', '1/x'],
-            ['1', '2', '3', '+', 'π'],
-            ['0', '.', '=', '', 'e']
-        ]
+        # 创建科学计算器布局 - 重新设计为6行5列，避免复杂的rowspan和columnspan
+        # 第一行：科学函数
+        self.create_button(1, 0, 'sin', "#9b59b6", "white", button_config)
+        self.create_button(1, 1, 'cos', "#9b59b6", "white", button_config)
+        self.create_button(1, 2, 'tan', "#9b59b6", "white", button_config)
+        self.create_button(1, 3, '(', "#9b59b6", "white", button_config)
+        self.create_button(1, 4, ')', "#9b59b6", "white", button_config)
         
-        for i, row in enumerate(buttons, 1):
-            for j, text in enumerate(row):
-                if not text:  # 空按钮跳过
-                    continue
-                    
-                # 设置按钮颜色
-                if text in ['sin', 'cos', 'tan', '(', ')', '√', 'x²', '1/x', 'π', 'e']:
-                    bg_color = "#9b59b6"  # 紫色 - 科学函数
-                    fg_color = "white"
-                elif text in ['C', '±', '%']:
-                    bg_color = "#95a5a6"  # 灰色 - 功能键
-                    fg_color = "white"
-                elif text in ['÷', '×', '-', '+', '=']:
-                    bg_color = "#e74c3c"  # 红色 - 运算符
-                    fg_color = "white"
-                else:
-                    bg_color = "#bdc3c7"  # 浅灰色 - 数字
-                    fg_color = "#2c3e50"
-                
-                btn = tk.Button(
-                    self.calc_frame,
-                    text=text,
-                    command=lambda t=text: self.button_click_with_sound(t),
-                    bg=bg_color,
-                    fg=fg_color,
-                    activebackground="#34495e",
-                    activeforeground="white",
-                    **button_config
-                )
-                
-                if text == '0':  # 0按钮占两列
-                    btn.grid(row=i, column=j, columnspan=2, sticky="nsew", padx=1, pady=1, ipady=12)
-                elif text == '=' and i == 6:  # 等号按钮占两行
-                    btn.grid(row=i-1, column=j, rowspan=2, sticky="nsew", padx=1, pady=1, ipady=12)
-                else:
-                    btn.grid(row=i, column=j, sticky="nsew", padx=1, pady=1, ipady=12)
+        # 第二行：功能键和运算符
+        self.create_button(2, 0, 'C', "#95a5a6", "white", button_config)
+        self.create_button(2, 1, '±', "#95a5a6", "white", button_config)
+        self.create_button(2, 2, '%', "#95a5a6", "white", button_config)
+        self.create_button(2, 3, '÷', "#e74c3c", "white", button_config)
+        self.create_button(2, 4, '√', "#9b59b6", "white", button_config)
+        
+        # 第三行：数字和运算符
+        self.create_button(3, 0, '7', "#bdc3c7", "#2c3e50", button_config)
+        self.create_button(3, 1, '8', "#bdc3c7", "#2c3e50", button_config)
+        self.create_button(3, 2, '9', "#bdc3c7", "#2c3e50", button_config)
+        self.create_button(3, 3, '×', "#e74c3c", "white", button_config)
+        self.create_button(3, 4, 'x²', "#9b59b6", "white", button_config)
+        
+        # 第四行：数字和运算符
+        self.create_button(4, 0, '4', "#bdc3c7", "#2c3e50", button_config)
+        self.create_button(4, 1, '5', "#bdc3c7", "#2c3e50", button_config)
+        self.create_button(4, 2, '6', "#bdc3c7", "#2c3e50", button_config)
+        self.create_button(4, 3, '-', "#e74c3c", "white", button_config)
+        self.create_button(4, 4, '1/x', "#9b59b6", "white", button_config)
+        
+        # 第五行：数字和运算符
+        self.create_button(5, 0, '1', "#bdc3c7", "#2c3e50", button_config)
+        self.create_button(5, 1, '2', "#bdc3c7", "#2c3e50", button_config)
+        self.create_button(5, 2, '3', "#bdc3c7", "#2c3e50", button_config)
+        self.create_button(5, 3, '+', "#e74c3c", "white", button_config)
+        self.create_button(5, 4, 'π', "#9b59b6", "white", button_config)
+        
+        # 第六行：数字、小数点、等号和科学常数
+        # 0按钮占两列，但不与其他按钮重叠
+        btn_0 = tk.Button(
+            self.calc_frame,
+            text='0',
+            command=lambda t='0': self.button_click_with_sound(t),
+            bg="#bdc3c7",
+            fg="#2c3e50",
+            activebackground="#34495e",
+            activeforeground="white",
+            **button_config
+        )
+        btn_0.grid(row=6, column=0, columnspan=2, sticky="nsew", padx=4, pady=4)
+        
+        # 小数点按钮 - 确保与0按钮不重叠
+        self.create_button(6, 2, '.', "#bdc3c7", "#2c3e50", button_config)
+        
+        # 等号按钮 - 单独一行一列，不跨越多行
+        self.create_button(6, 3, '=', "#e74c3c", "white", button_config)
+        
+        # e常数按钮
+        self.create_button(6, 4, 'e', "#9b59b6", "white", button_config)
         
         # 配置网格权重
         for i in range(8):
@@ -650,29 +679,29 @@ class SoundCalculator:
     
     def add_volume_control(self):
         """添加音量控制组件"""
-        # 创建音量控制框架
-        vol_frame = tk.Frame(self.notebook)
-        vol_frame.pack(pady=10)
+        # 创建音量控制框架，将其添加到计算器选项卡内而不是notebook上
+        vol_frame = tk.Frame(self.calc_frame, bg="#34495e")
+        vol_frame.grid(row=7, column=0, columnspan=5, pady=10, padx=10, sticky="ew")
         
         # 添加音量滑块
-        tk.Label(vol_frame, text="音量控制:", font=("SimHei", 12)).pack(side=tk.LEFT, padx=5)
+        tk.Label(vol_frame, text="音量控制:", font=("SimHei", 12), bg="#34495e", fg="white").pack(side=tk.LEFT, padx=5)
         
         self.volume_var = tk.DoubleVar(value=self.saved_volume)
-        volume_scale = tk.Scale(vol_frame, from_=0, to=1.0, resolution=0.01, 
+        self.volume_scale = tk.Scale(vol_frame, from_=0, to=100, resolution=1, 
                                orient=tk.HORIZONTAL, length=200, 
                                variable=self.volume_var, 
                                command=self.change_volume)
-        volume_scale.pack(side=tk.LEFT, padx=5)
+        self.volume_scale.pack(side=tk.LEFT, padx=5)
         
         # 添加静音按钮
-        self.mute_button = tk.Button(vol_frame, text="静音", command=self.toggle_mute)
-        self.mute_button.pack(side=tk.LEFT, padx=5)
+        self.mute_btn = tk.Button(vol_frame, text="🔊", command=self.toggle_mute)
+        self.mute_btn.pack(side=tk.LEFT, padx=5)
         
         # 添加语音开关按钮
         self.voice_enabled = tk.BooleanVar(value=False)
         voice_checkbox = tk.Checkbutton(vol_frame, text="开启语音播报", 
                                        variable=self.voice_enabled, 
-                                       onvalue=True, offvalue=False)
+                                       onvalue=True, offvalue=False, bg="#34495e", fg="white")
         voice_checkbox.pack(side=tk.LEFT, padx=5)
     
     def toggle_voice(self):
@@ -719,11 +748,13 @@ class SoundCalculator:
     
     def change_volume(self, value):
         """调整音量"""
-        volume = float(value) / 100
+        # 滑块范围已改为0-100，所以直接转换为浮点数
+        volume_value = float(value)
+        volume = volume_value / 100  # 转换为0-1范围用于pygame
         
         # 如果不是静音状态，保存当前音量设置
         if not self.is_muted:
-            self.saved_volume = int(value)
+            self.saved_volume = int(volume_value)
             self.save_config()  # 实时保存配置
         
         # 应用音量到所有音效
@@ -754,6 +785,10 @@ class SoundCalculator:
         if hasattr(self, 'volume_var'):
             self.volume_var.set(self.saved_volume)
         print(f"应用保存的音量: {self.saved_volume}")
+        
+        # 应用音量到所有音效
+        for sound in self.sounds.values():
+            sound.set_volume(self.saved_volume / 100)
     
     def on_closing(self):
         """窗口关闭时保存配置"""
@@ -1067,7 +1102,7 @@ class SoundCalculator:
             self.display.delete(0, tk.END)
             self.display.insert(0, self.current)
     
-    def pi_function(self):
+    def pi_function(self):   def pi_function(自我):
         """π常数"""
         self.current = str(round(math.pi, 10))
         self.should_reset = True
